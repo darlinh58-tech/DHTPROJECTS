@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CobroTrack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #F3F7FC;
+    --ink: #12233F;
+    --ink-soft: #5A7091;
+    --primary: #1D4E89;
+    --primary-dark: #12335C;
+    --primary-light: #2E6FB5;
+    --sky: #6FA8DC;
+    --teal: #0E7490;
+    --alert: #C0392B;
+    --alert-bg: #FBE1DD;
+    --ok-bg: #DCEBFA;
+    --pagado-bg: #E4ECF7;
+    --line: #C9D9EA;
+    --white: #FFFFFF;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      repeating-linear-gradient(180deg, transparent, transparent 37px, rgba(29,78,137,0.045) 38px),
+      var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+  }
+  .wrap{max-width:1100px;margin:0 auto;padding:0 20px 80px;}
+  header{
+    display:flex;justify-content:space-between;align-items:center;
+    background:linear-gradient(120deg, var(--primary-dark) 0%, var(--primary) 60%, var(--primary-light) 100%);
+    margin:0 -20px 26px;padding:18px 20px;flex-wrap:wrap;gap:12px;
+    box-shadow:0 4px 18px rgba(18,51,92,0.25);
+  }
+  .logo{display:flex;align-items:center;gap:9px;}
+  .logo-mark{
+    width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,0.14);
+    display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;
+    font-weight:700;color:var(--white);font-size:18px;flex-shrink:0;border:1.5px solid rgba(255,255,255,0.35);
+  }
+  .logo-text{font-family:'Fraunces',serif;font-size:26px;font-weight:700;letter-spacing:-0.3px;color:var(--white);}
+  .logo-text span{color:#BFE0FF;}
+  .logo-sub{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#BFE0FF;margin-top:-2px;}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:2.5px;
+    color:var(--teal);text-transform:uppercase;margin-bottom:4px;font-weight:600;
+  }
+  h1{font-family:'Fraunces',serif;font-size:38px;margin:0;font-weight:700;letter-spacing:-0.5px;color:var(--primary-dark);}
+  .fecha-hoy{font-family:'IBM Plex Mono',monospace;font-size:12px;color:#DCEBFA;text-align:right;}
+  button{font-family:'Inter',sans-serif;cursor:pointer;border:none;border-radius:4px;}
+  .btn-primary{background:var(--white);color:var(--primary-dark);padding:11px 20px;font-weight:700;font-size:14px;border-radius:6px;}
+  .btn-primary:hover{background:#EAF2FB;}
+  .btn-ghost{background:rgba(255,255,255,0.08);color:var(--white);border:1.5px solid rgba(255,255,255,0.55);padding:9px 16px;font-weight:600;font-size:13px;border-radius:6px;}
+  .btn-ghost:hover{background:rgba(255,255,255,0.18);}
+  .btn-cerrar{color:#000 !important;border-color:#000 !important;background:rgba(255,255,255,0.85) !important;}
+  .btn-cerrar:hover{background:#fff !important;}
+  .btn-pago{background:#C0392B;color:var(--white);padding:10px 18px;font-weight:700;font-size:14px;border-radius:6px;}
+  .btn-pago:hover{background:#a53225;}
+  .btn-editar{background:#C0392B;color:var(--white);padding:9px 16px;font-weight:700;font-size:13px;border-radius:6px;border:none;}
+  .btn-editar:hover{background:#a53225;}
+  .btn-editar.btn-small{padding:6px 10px;font-size:12px;}
+  .btn-ver{background:#1E8449;color:var(--white);padding:9px 16px;font-weight:700;font-size:13px;border-radius:6px;border:none;}
+  .btn-ver:hover{background:#186a3a;}
+  .btn-ver.btn-small{padding:6px 10px;font-size:12px;}
+  .btn-small{padding:6px 10px;font-size:12px;font-weight:600;}
+  .btn-danger{background:transparent;color:var(--alert);padding:6px 10px;font-size:12px;font-weight:600;}
+  .btn-danger:hover{background:var(--alert-bg);}
+  .btn-block{width:100%;}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:26px;}
+  .stat{background:var(--white);border:1px solid var(--line);border-left:4px solid var(--primary);border-radius:8px;padding:16px 18px;box-shadow:0 2px 10px rgba(18,51,92,0.06);display:flex;justify-content:space-between;align-items:flex-start;transition:transform .15s, box-shadow .15s;}
+  .stat:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(18,51,92,0.12);}
+  .stat .lbl{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--ink-soft);}
+  .stat .val{font-family:'Fraunces',serif;font-size:26px;font-weight:600;margin-top:4px;color:var(--primary-dark);}
+  .stat .icon{font-size:20px;opacity:.7;}
+  .stat.mora{border-left-color:var(--alert);}
+  .stat.mora .val{color:var(--alert);}
+  .stat.ganancia{border-left-color:var(--teal);}
+  .stat.ganancia .val{color:var(--teal);}
+
+  .tabs{display:flex;gap:4px;margin-bottom:18px;border-bottom:1px solid var(--line);}
+  .tab{padding:10px 18px;font-family:'IBM Plex Mono',monospace;font-size:12.5px;letter-spacing:1px;text-transform:uppercase;color:var(--ink-soft);background:transparent;border-bottom:3px solid transparent;font-weight:600;}
+  .tab.active{color:var(--primary);border-bottom-color:var(--primary);}
+
+  .panel{background:var(--white);border:1px solid var(--line);border-radius:6px;padding:20px;margin-bottom:20px;}
+  .panel h3{font-family:'Fraunces',serif;margin:0 0 14px;font-size:19px;color:var(--primary-dark);}
+  .row{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;}
+
+  .grid-form{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  label{display:block;font-size:12px;font-weight:600;color:var(--ink-soft);margin-bottom:4px;}
+  input,select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:4px;background:var(--paper);font-family:'Inter',sans-serif;font-size:14px;color:var(--ink);}
+  input:focus,select:focus{outline:2px solid var(--primary-light);outline-offset:1px;}
+
+  table{width:100%;border-collapse:collapse;font-size:13.5px;}
+  th{font-family:'IBM Plex Mono',monospace;font-size:10.5px;text-transform:uppercase;letter-spacing:1px;color:var(--ink-soft);text-align:left;padding:8px 8px;border-bottom:2px solid var(--primary-dark);}
+  td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle;}
+  tr:hover td{background:rgba(29,78,137,0.045);}
+  .num{font-family:'IBM Plex Mono',monospace;}
+  .nombre{font-weight:600;}
+  .cedula{font-family:'IBM Plex Mono',monospace;color:var(--ink-soft);font-size:12px;}
+  .ruta-tag{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--teal);background:#E1F0F2;padding:2px 7px;border-radius:3px;}
+
+  .stamp{
+    display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:10.5px;font-weight:700;
+    letter-spacing:1px;padding:4px 9px;border-radius:3px;border:1.5px dashed currentColor;
+    transform:rotate(-2deg);text-transform:uppercase;
+  }
+  .stamp.ok{color:var(--primary);background:var(--ok-bg);}
+  .stamp.mora{color:var(--alert);background:var(--alert-bg);}
+  .stamp.pagado{color:var(--teal);background:var(--pagado-bg);}
+  .role-badge{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.5px;padding:2px 7px;border-radius:3px;text-transform:uppercase;}
+  .role-badge.admin{background:var(--primary-dark);color:var(--white);}
+  .role-badge.colaborador{background:var(--ok-bg);color:var(--primary-dark);}
+  .role-badge.super{background:var(--teal);color:var(--white);}
+
+  .empty{text-align:center;padding:40px 20px;color:var(--ink-soft);font-family:'IBM Plex Mono',monospace;font-size:13px;}
+
+  .modal-bg{position:fixed;inset:0;background:rgba(10,20,35,0.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50;}
+  .modal{background:var(--white);border-radius:8px;padding:26px;max-width:480px;width:100%;max-height:88vh;overflow-y:auto;}
+  .modal h3{font-family:'Fraunces',serif;font-size:21px;margin:0 0 6px;color:var(--primary-dark);}
+  .modal .sub{color:var(--ink-soft);font-size:13px;margin-bottom:16px;}
+  .modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;}
+  .pago-item{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px;}
+  .pago-item:last-child{border-bottom:none;}
+
+  .search-box{display:flex;gap:10px;margin-bottom:18px;}
+  .search-box input{flex:1;}
+  .persona-card{border:1px solid var(--line);border-radius:6px;padding:18px;background:var(--white);}
+  .persona-card .name{font-family:'Fraunces',serif;font-size:22px;font-weight:600;color:var(--primary-dark);}
+  .mini-stats{display:flex;gap:24px;margin:14px 0;flex-wrap:wrap;}
+  .mini-stats div .l{font-size:11px;color:var(--ink-soft);font-family:'IBM Plex Mono',monospace;text-transform:uppercase;}
+  .mini-stats div .v{font-family:'Fraunces',serif;font-size:20px;font-weight:600;color:var(--primary-dark);}
+
+  .config-line{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+  .config-line label{margin:0;min-width:230px;}
+
+  .rutas-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;}
+  .ruta-card{border:1px solid var(--line);border-radius:6px;padding:16px;background:var(--white);}
+  .ruta-card .rname{font-family:'Fraunces',serif;font-size:18px;font-weight:600;color:var(--primary-dark);}
+  .ruta-card .rmeta{font-size:12px;color:var(--ink-soft);margin-top:6px;font-family:'IBM Plex Mono',monospace;}
+  .lock-card{border:1.5px dashed var(--sky);border-radius:6px;padding:16px;background:#EAF2FB;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;cursor:pointer;min-height:96px;}
+  .lock-card .lock-icon{font-size:22px;}
+
+  .perfil-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px;}
+  .perfil-row:last-child{border-bottom:none;}
+
+  #avisoToast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,10px);
+    background:var(--primary-dark);color:var(--white);padding:12px 20px;border-radius:6px;
+    font-size:13.5px;font-weight:600;box-shadow:0 6px 20px rgba(18,51,92,0.3);
+    opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;z-index:100;max-width:90vw;text-align:center;
+  }
+  #avisoToast.toast-visible{opacity:1;transform:translate(-50%,0);}
+  .btn-confirm-danger{background:var(--alert);color:var(--white);padding:10px 18px;font-weight:600;font-size:14px;}
+  .btn-confirm-danger:hover{background:#a53225;}
+
+  /* Login / super-admin screens */
+  #loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;}
+  .login-card{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:34px;max-width:380px;width:100%;box-shadow:0 8px 30px rgba(18,51,92,0.12);}
+  .login-card.super-card{max-width:720px;}
+  .login-card .brand-eyebrow{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:2.5px;color:var(--teal);text-transform:uppercase;font-weight:600;}
+  .login-card h1{font-family:'Fraunces',serif;font-size:28px;color:var(--primary-dark);margin:4px 0 4px;}
+  .login-card .sub{color:var(--ink-soft);font-size:13px;margin-bottom:20px;}
+  .login-card label{margin-top:10px;}
+  .login-error{color:var(--alert);font-size:12.5px;margin-top:10px;min-height:16px;}
+  .app-hidden{display:none;}
+  .cuenta-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);}
+  .cuenta-row:last-child{border-bottom:none;}
+  .cuenta-row .cname{font-family:'Fraunces',serif;font-size:17px;font-weight:600;color:var(--primary-dark);}
+
+  .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  .table-scroll table{min-width:640px;}
+
+  @media(max-width:640px){
+    .stats{grid-template-columns:repeat(2,1fr);}
+    .grid-form{grid-template-columns:1fr;}
+    table{font-size:12px;}
+    header{justify-content:center;text-align:center;}
+    header > div{width:100%;justify-content:center;}
+    .logo{justify-content:center;}
+    header .btn-primary,header .btn-ghost{flex:1 1 auto;}
+    .fecha-hoy{width:100%;text-align:center;}
+  }
+</style>
+</head>
+<body>
+
+<div id="loginScreen"></div>
+
+<div class="wrap app-hidden" id="appScreen">
+  <header>
+    <div class="logo">
+      <div class="logo-mark">C</div>
+      <div>
+        <div class="logo-text">Cobro<span>Track</span></div>
+        <div class="logo-sub">Control de préstamos</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+      <div class="fecha-hoy" id="fechaHoy"></div>
+      <div id="sesionInfo" style="font-size:12.5px;color:#DCEBFA;"></div>
+      <button class="btn-ghost btn-small" id="btnPerfiles" onclick="abrirPerfiles()" style="display:none;">Perfiles</button>
+      <button class="btn-ghost btn-small" onclick="abrirConfig()">Configuración</button>
+      <button class="btn-ghost btn-small btn-cerrar" onclick="cerrarSesion()">Cerrar sesión</button>
+      <button class="btn-primary" id="btnNuevoPrestamo" onclick="abrirNuevoPrestamo()">+ Nuevo préstamo</button>
+    </div>
+  </header>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="prestamos" onclick="cambiarTab('prestamos')">Préstamos</button>
+    <button class="tab" data-tab="rutas" onclick="cambiarTab('rutas')">Rutas</button>
+    <button class="tab" data-tab="buscar" onclick="cambiarTab('buscar')">Buscar por cédula</button>
+  </div>
+
+  <div id="tab-prestamos">
+    <div class="panel">
+      <div class="row"><h3 style="margin:0;">Ledger de préstamos activos</h3></div>
+      <div id="tablaPrestamos"></div>
+    </div>
+  </div>
+
+  <div id="tab-rutas" style="display:none;">
+    <div class="panel">
+      <div class="row">
+        <h3 style="margin:0;">Tus rutas</h3>
+        <div class="sub" style="color:var(--ink-soft);font-size:12.5px;">Solo los administradores de tu negocio pueden crear rutas nuevas.</div>
+      </div>
+      <div class="rutas-grid" id="rutasGrid"></div>
+    </div>
+  </div>
+
+  <div id="tab-buscar" style="display:none;">
+    <div class="panel">
+      <h3>Consultar historial por cédula</h3>
+      <div class="search-box">
+        <input id="buscarCedula" placeholder="Escribe la cédula, ej. 001-1234567-8" oninput="buscarPersona()">
+      </div>
+      <div id="resultadoBusqueda"></div>
+    </div>
+  </div>
+</div>
+
+<div id="modalContainer"></div>
+
+<script type="module">
+  // Configuración de Firebase (persistencia en la nube, compartida entre dispositivos)
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
+  import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBGOSuTkJsMD3TwsO1ejY1XTkhAVkJhwLM",
+    authDomain: "cobrotrack-82d89.firebaseapp.com",
+    projectId: "cobrotrack-82d89",
+    storageBucket: "cobrotrack-82d89.firebasestorage.app",
+    messagingSenderId: "146831502265",
+    appId: "1:146831502265:web:85a7a511234fb2230fe468"
+  };
+
+  const fbApp = initializeApp(firebaseConfig);
+  const fbDb = getFirestore(fbApp);
+
+  // Se expone en window para que el script clásico (más abajo) pueda usarlo.
+  window._fb = { db: fbDb, doc, getDoc, setDoc };
+</script>
+
+<script>
+// SAAS: la estructura raíz. Solo el super administrador crea "cuentas" (negocios/clientes del programa).
+// Cada cuenta tiene su propio libro (rutas, préstamos, pagos, perfiles) totalmente separado de las demás.
+let SAAS = { superAdmin: null, cuentas: [] };
+let SESSION = null; // {tipo:'super'} ó {tipo:'cuenta', cuentaId, perfil}
+let DATA = null;    // referencia directa a la cuenta activa cuando SESSION.tipo==='cuenta'
+let tabActual = 'prestamos';
+
+const fmt = n => '$' + Number(n||0).toLocaleString('es-DO', {minimumFractionDigits:2, maximumFractionDigits:2});
+const hoy = () => new Date();
+const diffDias = (a,b) => Math.floor((a - new Date(b)) / 86400000);
+
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+// Espera a que el módulo de Firebase (arriba) haya inicializado window._fb.
+function esperarFirebase(){
+  return new Promise(resolve=>{
+    if(window._fb) return resolve();
+    const t = setInterval(()=>{ if(window._fb){ clearInterval(t); resolve(); } }, 30);
+  });
+}
+
+function mostrarAviso(msg){
+  let el = document.getElementById('avisoToast');
+  if(!el){
+    el = document.createElement('div');
+    el.id = 'avisoToast';
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  el.classList.add('toast-visible');
+  clearTimeout(window._avisoTimer);
+  window._avisoTimer = setTimeout(()=> el.classList.remove('toast-visible'), 3200);
+}
+
+function pedirConfirmacion(mensaje, onConfirmar){
+  document.getElementById('modalContainer').innerHTML = `
+  <div class="modal-bg" onclick="if(event.target===this) cerrarModal()">
+    <div class="modal" style="max-width:400px;">
+      <h3>Confirmar acción</h3>
+      <div class="sub">${escapeHtml(mensaje)}</div>
+      <div class="modal-actions">
+        <button class="btn-ghost" onclick="cerrarModal()">Cancelar</button>
+        <button class="btn-confirm-danger" id="btnConfirmarAccion">Sí, continuar</button>
+      </div>
+    </div>
+  </div>`;
+  document.getElementById('btnConfirmarAccion').onclick = async ()=>{ cerrarModal(); await onConfirmar(); };
+}
+
+// ---- Carga / guardado global (Firebase Firestore) ----
+async function cargarSaas(){
+  try{
+    await esperarFirebase();
+    const { db, doc, getDoc } = window._fb;
+    const snap = await getDoc(doc(db, 'cobrotrack', 'saas-data'));
+    if(snap.exists()){
+      const parsed = snap.data();
+      SAAS = { superAdmin: parsed.superAdmin || null, cuentas: parsed.cuentas || [] };
+    }
+  }catch(e){ console.log('Sin datos previos, iniciando de cero.', e); }
+}
+
+async function guardarSaas(){
+  try{
+    await esperarFirebase();
+    const { db, doc, setDoc } = window._fb;
+    await setDoc(doc(db, 'cobrotrack', 'saas-data'), SAAS);
+  }catch(e){ console.error('No se pudo guardar', e); }
+}
+
+function nuevaCuentaDefault(nombreNegocio, adminPerfil){
+  return {
+    id: 'c_'+Date.now(),
+    nombreNegocio,
+    fechaCreada: new Date().toISOString().slice(0,10),
+    perfiles: [adminPerfil],
+    rutas: [], prestamos: [], pagos: [],
+    config: { moraPercent: 10, diasMora: 14 }
+  };
+}
+
+// ---- Arranque ----
+async function iniciar(){
+  await cargarSaas();
+  if(!SAAS.superAdmin){
+    mostrarSetupSuperAdmin();
+  } else {
+    mostrarLogin();
+  }
+}
+
+function mostrarSetupSuperAdmin(){
+  document.getElementById('loginScreen').innerHTML = `
+    <div class="login-card">
+      <div class="brand-eyebrow">Configuración inicial</div>
+      <h1>Crea tu cuenta maestra</h1>
+      <div class="sub">Esta es tu cuenta de dueño del programa. Solo con ella podrás crear las cuentas de los negocios a los que le vendas la app — nadie más puede crear cuentas nuevas.</div>
+      <label>Tu nombre</label>
+      <input id="sNombre" placeholder="Ej. José">
+      <label>Usuario</label>
+      <input id="sUsuario" placeholder="Ej. jose">
+      <label>Contraseña</label>
+      <input id="sPass" type="password" placeholder="Mínimo 4 caracteres">
+      <button class="btn-primary btn-block" style="margin-top:16px;" onclick="crearSuperAdmin()">Crear cuenta maestra</button>
+      <div class="login-error" id="loginError"></div>
+    </div>`;
+}
+
+async function crearSuperAdmin(){
+  const nombre = document.getElementById('sNombre').value.trim();
+  const usuario = document.getElementById('sUsuario').value.trim().toLowerCase();
+  const pass = document.getElementById('sPass').value;
+  if(!nombre || !usuario || !pass || pass.length < 4){
+    document.getElementById('loginError').textContent = 'Completa todos los campos (contraseña mínimo 4 caracteres).';
+    return;
+  }
+  SAAS.superAdmin = { nombre, usuario, password: pass };
+  await guardarSaas();
+  SESSION = { tipo:'super' };
+  mostrarPanelSuper();
+}
+
+function mostrarLogin(){
+  document.getElementById('loginScreen').innerHTML = `
+    <div class="login-card">
+      <div class="brand-eyebrow">CobroTrack</div>
+      <h1>Iniciar sesión</h1>
+      <div class="sub">Entra con la cuenta que te hayan creado.</div>
+      <label>Usuario</label>
+      <input id="lUsuario" placeholder="Tu usuario" onkeydown="if(event.key==='Enter') document.getElementById('lPass').focus()">
+      <label>Contraseña</label>
+      <input id="lPass" type="password" placeholder="Tu contraseña" onkeydown="if(event.key==='Enter') intentarLogin()">
+      <button class="btn-primary btn-block" style="margin-top:16px;" onclick="intentarLogin()">Entrar</button>
+      <div class="login-error" id="loginError"></div>
+    </div>`;
+}
+
+function intentarLogin(){
+  const usuario = document.getElementById('lUsuario').value.trim().toLowerCase();
+  const pass = document.getElementById('lPass').value;
+
+  if(SAAS.superAdmin && usuario === SAAS.superAdmin.usuario && pass === SAAS.superAdmin.password){
+    SESSION = { tipo:'super' };
+    mostrarPanelSuper();
+    return;
+  }
+  for(const cuenta of SAAS.cuentas){
+    const perfil = cuenta.perfiles.find(p => p.usuario === usuario && p.password === pass);
+    if(perfil){
+      SESSION = { tipo:'cuenta', cuentaId: cuenta.id, perfil };
+      DATA = cuenta;
+      mostrarApp();
+      return;
+    }
+  }
+  document.getElementById('loginError').textContent = 'Usuario o contraseña incorrectos.';
+}
+
+function cerrarSesion(){
+  SESSION = null;
+  DATA = null;
+  document.getElementById('appScreen').classList.add('app-hidden');
+  document.getElementById('loginScreen').style.display = '';
+  mostrarLogin();
+}
+
+// ---- Panel del super administrador (dueño del programa) ----
+function mostrarPanelSuper(){
+  document.getElementById('appScreen').classList.add('app-hidden');
+  renderPanelSuper();
+}
+
+function renderPanelSuper(){
+  const filas = SAAS.cuentas.map(c => {
+    const admin = c.perfiles.find(p=>p.rol==='admin') || c.perfiles[0];
+    return `<div class="cuenta-row">
+      <div>
+        <div class="cname">${escapeHtml(c.nombreNegocio)}</div>
+        <div class="cedula">Admin: ${escapeHtml(admin ? admin.usuario : '—')} · creada ${new Date(c.fechaCreada).toLocaleDateString('es-DO')} · ${c.prestamos.length} préstamo(s)</div>
+      </div>
+      <button class="btn-danger" onclick="eliminarCuenta('${c.id}')">Eliminar</button>
+    </div>`;
+  }).join('') || '<div class="empty">Aún no le has creado cuenta a ningún negocio.</div>';
+
+  document.getElementById('loginScreen').innerHTML = `
+    <div class="login-card super-card">
+      <div class="row" style="align-items:flex-start;">
+        <div>
+          <div class="brand-eyebrow">Cuenta maestra</div>
+          <h1>Tus clientes</h1>
+          <div class="sub" style="margin-bottom:0;">Solo tú puedes crear cuentas nuevas para negocios que usen el programa.</div>
+        </div>
+        <button class="btn-ghost btn-small btn-cerrar" onclick="cerrarSesion()">Cerrar sesión</button>
+      </div>
+      <div style="margin:18px 0;">${filas}</div>
+      <h3 style="font-family:'Fraunces',serif;font-size:17px;color:var(--primary-dark);">Crear cuenta nueva</h3>
+      <div class="grid-form">
+        <div><label>Nombre del negocio</label><input id="cNegocio" placeholder="Ej. Financiera Pérez"></div>
+        <div><label>Nombre del administrador</label><input id="cAdminNombre" placeholder="Nombre de la persona"></div>
+        <div><label>Usuario</label><input id="cAdminUsuario" placeholder="usuario"></div>
+        <div><label>Contraseña</label><input id="cAdminPass" type="password" placeholder="Mínimo 4 caracteres"></div>
+      </div>
+      <button class="btn-primary btn-block" style="margin-top:14px;" onclick="crearCuenta()">Crear cuenta</button>
+      <div class="login-error" id="loginError"></div>
+    </div>`;
+}
+
+async function crearCuenta(){
+  const nombreNegocio = document.getElementById('cNegocio').value.trim();
+  const nombre = document.getElementById('cAdminNombre').value.trim();
+  const usuario = document.getElementById('cAdminUsuario').value.trim().toLowerCase();
+  const pass = document.getElementById('cAdminPass').value;
+  if(!nombreNegocio || !nombre || !usuario || !pass || pass.length < 4){
+    document.getElementById('loginError').textContent = 'Completa todos los campos (contraseña mínimo 4 caracteres).';
+    return;
+  }
+  const usuarioExiste = SAAS.cuentas.some(c => c.perfiles.some(p=>p.usuario===usuario)) || (SAAS.superAdmin && SAAS.superAdmin.usuario===usuario);
+  if(usuarioExiste){
+    document.getElementById('loginError').textContent = 'Ese usuario ya existe, elige otro.';
+    return;
+  }
+  const adminPerfil = { id:'u_'+Date.now(), nombre, usuario, password: pass, rol:'admin' };
+  SAAS.cuentas.push(nuevaCuentaDefault(nombreNegocio, adminPerfil));
+  await guardarSaas();
+  renderPanelSuper();
+}
+
+function eliminarCuenta(id){
+  pedirConfirmacion('¿Eliminar esta cuenta y todos sus préstamos, rutas y perfiles? Esta acción no se puede deshacer.', async ()=>{
+    SAAS.cuentas = SAAS.cuentas.filter(c=>c.id!==id);
+    await guardarSaas();
+    renderPanelSuper();
+  });
+}
+
+// ---- App del negocio (cuenta) ----
+function mostrarApp(){
+  document.getElementById('loginScreen').innerHTML = '';
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('appScreen').classList.remove('app-hidden');
+  document.getElementById('fechaHoy').textContent = hoy().toLocaleDateString('es-DO', {day:'2-digit', month:'long', year:'numeric'});
+  document.getElementById('sesionInfo').innerHTML = `${escapeHtml(DATA.nombreNegocio)} · ${escapeHtml(SESSION.perfil.nombre)} <span class="role-badge ${SESSION.perfil.rol}">${SESSION.perfil.rol}</span>`;
+  document.getElementById('btnPerfiles').style.display = SESSION.perfil.rol==='admin' ? 'inline-block' : 'none';
+  render();
+}
+
+async function guardarDatos(){
+  await guardarSaas();
+}
+
+// ---- Cálculos de préstamos ----
+function calcularPrestamo(p){
+  const totalAPagar = p.monto + (p.monto * p.tasa / 100);
+  const pagosP = DATA.pagos.filter(x => x.prestamoId === p.id).sort((a,b)=> new Date(a.fecha)-new Date(b.fecha));
+  const pagado = pagosP.reduce((s,x)=> s + x.monto, 0);
+  const saldoBase = Math.max(0, totalAPagar - pagado);
+  const fechaRef = pagosP.length ? pagosP[pagosP.length-1].fecha : p.fecha;
+  const diasAtraso = diffDias(hoy(), fechaRef);
+  const periodosMora = saldoBase > 0 ? Math.floor(Math.max(0, diasAtraso) / DATA.config.diasMora) : 0;
+  const moraAcumulada = saldoBase > 0 ? saldoBase * (DATA.config.moraPercent/100) * periodosMora : 0;
+  const saldoTotal = saldoBase + moraAcumulada;
+  let estado = 'AL DÍA';
+  if(saldoBase <= 0.005) estado = 'PAGADO';
+  else if(periodosMora > 0) estado = 'EN MORA';
+
+  const multUnidad = { dias:1, semanas:7, meses:30 }[p.plazoUnidad] || 7;
+  const fechaVencimiento = new Date(new Date(p.fecha).getTime() + (p.plazoCantidad||4) * multUnidad * 86400000);
+
+  const pasoFrecuencia = { semanal:7, quincenal:15, mensual:30, unico:null }[p.frecuenciaPago];
+  let proximaFechaPago = null;
+  if(saldoBase > 0){
+    if(!pasoFrecuencia){
+      proximaFechaPago = fechaVencimiento;
+    } else {
+      let d = new Date(p.fecha);
+      const hoyD = hoy();
+      while(d <= hoyD){ d = new Date(d.getTime() + pasoFrecuencia*86400000); }
+      proximaFechaPago = d > fechaVencimiento ? fechaVencimiento : d;
+    }
+  }
+
+  const totalDiasPlazo = (p.plazoCantidad||4) * multUnidad;
+  const diasPorCuota = pasoFrecuencia || totalDiasPlazo;
+  const numCuotas = Math.max(1, Math.round(totalDiasPlazo / diasPorCuota));
+  const cuotaSugerida = totalAPagar / numCuotas;
+  const montoProximoPago = Math.min(cuotaSugerida, saldoBase);
+
+  return { totalAPagar, pagado, saldoBase, moraAcumulada, saldoTotal, estado, pagosP, diasAtraso, periodosMora, fechaVencimiento, proximaFechaPago, numCuotas, cuotaSugerida, montoProximoPago };
+}
+
+function nombreRuta(id){
+  const r = DATA.rutas.find(x=>x.id===id);
+  return r ? r.nombre : '—';
+}
+
+
+function render(){
+  renderStats();
+  renderTabla();
+  renderRutas();
+  document.getElementById('btnNuevoPrestamo').innerHTML = DATA.rutas.length===0 ? '+ Crea una ruta primero' : '+ Nuevo préstamo';
+  if(tabActual === 'buscar') buscarPersona();
+}
+
+function renderStats(){
+  let totalPrestado = 0, totalCobrado = 0, gananciaCobrada = 0, montoEnMora = 0, cantEnMora = 0;
+  DATA.prestamos.forEach(p=>{
+    const c = calcularPrestamo(p);
+    totalPrestado += p.monto;
+    totalCobrado += c.pagado;
+    if(c.estado === 'EN MORA'){ cantEnMora++; montoEnMora += c.saldoTotal; }
+    const interesGenerado = p.monto * p.tasa/100;
+    const proporcionCobrada = c.totalAPagar>0 ? Math.min(1, c.pagado / c.totalAPagar) : 0;
+    gananciaCobrada += interesGenerado * proporcionCobrada;
+  });
+  document.getElementById('stats').innerHTML = `
+    <div class="stat"><div><div class="lbl">Total prestado</div><div class="val">${fmt(totalPrestado)}</div></div><div class="icon">💰</div></div>
+    <div class="stat"><div><div class="lbl">Total cobrado</div><div class="val">${fmt(totalCobrado)}</div></div><div class="icon">📥</div></div>
+    <div class="stat ganancia"><div><div class="lbl">Ganancia (interés cobrado)</div><div class="val">${fmt(gananciaCobrada)}</div></div><div class="icon">📈</div></div>
+    <div class="stat mora"><div><div class="lbl">En mora (${cantEnMora})</div><div class="val">${fmt(montoEnMora)}</div></div><div class="icon">⚠️</div></div>
+  `;
+}
+
+function renderTabla(){
+  const cont = document.getElementById('tablaPrestamos');
+  if(DATA.prestamos.length === 0){
+    cont.innerHTML = `<div class="empty">Aún no hay préstamos registrados.<br>${DATA.rutas.length===0 ? 'Primero crea una ruta en la pestaña "Rutas".' : 'Usa "+ Nuevo préstamo" para empezar el libro.'}</div>`;
+    return;
+  }
+  const filas = DATA.prestamos.slice().sort((a,b)=> new Date(b.fecha)-new Date(a.fecha)).map(p=>{
+    const c = calcularPrestamo(p);
+    const stampClass = c.estado === 'PAGADO' ? 'pagado' : c.estado === 'EN MORA' ? 'mora' : 'ok';
+    return `<tr>
+      <td><div class="nombre">${escapeHtml(p.nombre)}</div><div class="cedula">${escapeHtml(p.cedula)}</div><div class="ruta-tag">${escapeHtml(nombreRuta(p.rutaId))}</div></td>
+      <td class="num">${fmt(p.monto)}</td>
+      <td class="num">${p.tasa}%</td>
+      <td class="num">${fmt(c.totalAPagar)}</td>
+      <td class="num">${fmt(c.saldoTotal)} ${c.moraAcumulada>0 ? `<div style="font-size:10.5px;color:var(--alert);">+${fmt(c.moraAcumulada)} mora</div>`:''}</td>
+      <td class="num">${c.fechaVencimiento.toLocaleDateString('es-DO')}${c.proximaFechaPago && c.saldoBase>0 ? `<div style="font-size:10.5px;color:var(--primary);">próx: ${c.proximaFechaPago.toLocaleDateString('es-DO')}</div>`:''}</td>
+      <td><span class="stamp ${stampClass}">${c.estado}</span></td>
+      <td style="white-space:nowrap;">
+        <button class="btn-ver btn-small" onclick="verPrestamo('${p.id}')">Ver</button>
+        <button class="btn-editar btn-small" onclick="abrirEditarPrestamo('${p.id}')">Editar</button>
+        <button class="btn-danger" onclick="eliminarPrestamo('${p.id}')">Eliminar</button>
+      </td>
+    </tr>`;
+  }).join('');
+  cont.innerHTML = `<div class="table-scroll"><table>
+    <thead><tr><th>Cliente / Ruta</th><th>Monto</th><th>Interés</th><th>Total a pagar</th><th>Saldo</th><th>Fecha de pago</th><th>Estado</th><th></th></tr></thead>
+    <tbody>${filas}</tbody>
+  </table></div>`;
+}
+
+function renderRutas(){
+  const cont = document.getElementById('rutasGrid');
+  const cards = DATA.rutas.map(r=>{
+    const prestamosRuta = DATA.prestamos.filter(p=>p.rutaId===r.id);
+    let totalPrestado = 0, saldoPendiente = 0;
+    prestamosRuta.forEach(p=>{ const c = calcularPrestamo(p); totalPrestado += p.monto; saldoPendiente += c.saldoTotal; });
+    return `<div class="ruta-card">
+      <div class="rname">${escapeHtml(r.nombre)}</div>
+      <div class="rmeta">${prestamosRuta.length} cliente(s) · prestado ${fmt(totalPrestado)}</div>
+      <div class="rmeta">Saldo pendiente: ${fmt(saldoPendiente)}</div>
+    </div>`;
+  }).join('');
+  const lockCard = `<div class="lock-card" onclick="intentarNuevaRuta()">
+      <div class="lock-icon">${SESSION.perfil.rol==='admin' ? '＋' : '🔒'}</div>
+      <div style="font-weight:600;color:var(--primary-dark);">Agregar ruta</div>
+      <div class="rmeta">${SESSION.perfil.rol==='admin' ? 'Como administrador' : 'Solo administradores'}</div>
+    </div>`;
+  cont.innerHTML = cards + lockCard;
+}
+
+function cambiarTab(t){
+  tabActual = t;
+  document.querySelectorAll('.tab').forEach(el=> el.classList.toggle('active', el.dataset.tab===t));
+  document.getElementById('tab-prestamos').style.display = t==='prestamos' ? 'block':'none';
+  document.getElementById('tab-rutas').style.display = t==='rutas' ? 'block':'none';
+  document.getElementById('tab-buscar').style.display = t==='buscar' ? 'block':'none';
+  if(t==='buscar') buscarPersona();
+}
+
+function buscarPersona(){
+  const q = document.getElementById('buscarCedula').value.trim().toLowerCase();
+  const cont = document.getElementById('resultadoBusqueda');
+  if(!q){ cont.innerHTML = ''; return; }
+  const coincidencias = DATA.prestamos.filter(p => p.cedula.toLowerCase().includes(q));
+  if(coincidencias.length === 0){
+    cont.innerHTML = `<div class="empty">No se encontró ninguna cédula que coincida con "${escapeHtml(q)}".</div>`;
+    return;
+  }
+  const porCedula = {};
+  coincidencias.forEach(p=>{ (porCedula[p.cedula] = porCedula[p.cedula]||[]).push(p); });
+  cont.innerHTML = Object.entries(porCedula).map(([ced, lista])=>{
+    const nombre = lista[0].nombre;
+    let activos = 0, enMora = 0, deudaActual = 0;
+    const filasHist = lista.map(p=>{
+      const c = calcularPrestamo(p);
+      if(c.estado !== 'PAGADO'){ activos++; deudaActual += c.saldoTotal; }
+      if(c.estado === 'EN MORA') enMora++;
+      const stampClass = c.estado === 'PAGADO' ? 'pagado' : c.estado === 'EN MORA' ? 'mora' : 'ok';
+      return `<tr><td class="num">${new Date(p.fecha).toLocaleDateString('es-DO')}</td><td class="ruta-tag">${escapeHtml(nombreRuta(p.rutaId))}</td><td class="num">${fmt(p.monto)}</td><td class="num">${fmt(c.saldoTotal)}</td><td><span class="stamp ${stampClass}">${c.estado}</span></td></tr>`;
+    }).join('');
+    return `<div class="persona-card" style="margin-bottom:16px;">
+      <div class="name">${escapeHtml(nombre)}</div>
+      <div class="cedula">${escapeHtml(ced)}</div>
+      <div class="mini-stats">
+        <div><div class="l">Préstamos históricos</div><div class="v">${lista.length}</div></div>
+        <div><div class="l">Activos ahora</div><div class="v">${activos}</div></div>
+        <div><div class="l">En mora</div><div class="v" style="color:${enMora>0?'var(--alert)':'inherit'}">${enMora}</div></div>
+        <div><div class="l">Deuda actual</div><div class="v">${fmt(deudaActual)}</div></div>
+      </div>
+      <div class="table-scroll"><table><thead><tr><th>Fecha</th><th>Ruta</th><th>Monto</th><th>Saldo hoy</th><th>Estado</th></tr></thead><tbody>${filasHist}</tbody></table></div>
+    </div>`;
+  }).join('');
+}
+
+// ---- Rutas (solo administradores del negocio) ----
+function intentarNuevaRuta(){
+  if(SESSION.perfil.rol !== 'admin'){
+    mostrarAviso('Solo un administrador de tu negocio puede crear rutas nuevas.');
+    return;
+  }
+  abrirFormRuta();
+}
+
+function abrirFormRuta(){
+  document.getElementById('modalContainer').innerHTML = `
+  <div class="modal-bg" onclick="if(event.target===this) cerrarModal()">
+    <div class="modal">
+      <h3>Nueva ruta</h3>
+      <div class="sub">Una ruta agrupa a los clientes que visitas en ciertos días.</div>
+      <label>Nombre de la ruta</label>
+      <input id="fRutaNombre" placeholder="Ej. Ruta Los Alcarrizos - Lunes y Jueves">
+      <div class="modal-actions">
+        <button class="btn-ghost" onclick="cerrarModal()">Cancelar</button>
+        <button class="btn-primary" onclick="guardarRuta()">Crear ruta</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+async function guardarRuta(){
+  const nombre = document.getElementById('fRutaNombre').value.trim();
+  if(!nombre){ mostrarAviso('Ponle un nombre a la ruta.'); return; }
+  DATA.rutas.push({ id:'r_'+Date.now(), nombre, fechaCreada: new Date().toISOString().slice(0,10) });
+  await guardarDatos();
+  cerrarModal();
+  render();
+}
+
+// ---- Perfiles dentro del negocio (solo el admin del negocio los crea) ----
+function abrirPerfiles(){
+  if(SESSION.perfil.rol !== 'admin') return;
+  renderPerfilesModal();
+}
+
+function renderPerfilesModal(){
+  const filas = DATA.perfiles.map(p => `
+    <div class="perfil-row">
+      <div>${escapeHtml(p.nombre)} <span class="role-badge ${p.rol}">${p.rol}</span><div class="cedula">${escapeHtml(p.usuario)}</div></div>
+      ${p.id !== SESSION.perfil.id ? `<button class="btn-danger" onclick="eliminarPerfil('${p.id}')">Eliminar</button>` : '<span class="cedula">(tú)</span>'}
+    </div>`).join('');
+  document.getElementById('modalContainer').innerHTML = `
+  <div class="modal-bg" onclick="if(event.target===this) cerrarModal()">
+    <div class="modal">
+      <h3>Perfiles de tu negocio</h3>
+      <div class="sub">Solo tú, como administrador de este negocio, puedes crear o eliminar estos perfiles.</div>
+      ${filas}
+      <h3 style="font-size:15px;margin-top:18px;">Crear nuevo perfil</h3>
+      <div class="grid-form">
+        <div><label>Nombre</label><input id="pNombre" placeholder="Nombre de la persona"></div>
+        <div><label>Usuario</label><input id="pUsuario" placeholder="usuario"></div>
+        <div><label>Contraseña</label><input id="pPass" type="password" placeholder="Mínimo 4 caracteres"></div>
+        <div><label>Rol</label>
+          <select id="pRol">
+            <option value="colaborador">Colaborador</option>
+            <option value="admin">Administrador</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-ghost" onclick="cerrarModal()">Cerrar</button>
+        <button class="btn-primary" onclick="crearPerfil()">Crear perfil</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+async function crearPerfil(){
+  const nombre = document.getElementById('pNombre').value.trim();
+  const usuario = document.getElementById('pUsuario').value.trim().toLowerCase();
+  const pass = document.getElementById('pPass').value;
+  const rol = document.getElementById('pRol').value;
+  if(!nombre || !usuario || !pass || pass.length < 4){
+    mostrarAviso('Completa todos los campos (contraseña mínimo 4 caracteres).');
+    return;
+  }
+  const usuarioExiste = DATA.perfiles.some(p => p.usuario === usuario) || SAAS.cuentas.some(c => c.perfiles.some(p=>p.usuario===usuario)) || (SAAS.superAdmin && SAAS.superAdmin.usuario===usuario);
+  if(usuarioExiste){
+    mostrarAviso('Ese usuario ya existe, elige otro.');
+    return;
+  }
+  DATA.perfiles.push({ id:'u_'+Date.now(), nombre, usuario, password: pass, rol });
+  await guardarDatos();
+  renderPerfilesModal();
+}
+
+function eliminarPerfil(id){
+  if(id === SESSION.perfil.id){ mostrarAviso('No puedes eliminar tu propio perfil mientras estás dentro.'); return; }
+  pedirConfirmacion('¿Eliminar este perfil? La persona ya no podrá iniciar sesión.', async ()=>{
+    DATA.perfiles = DATA.perfiles.filter(p=>p.id!==id);
+    await guardarDatos();
+    renderPerfilesModal();
+  });
+}
+
+// ---- Préstamos ----
+function abrirNuevoPrestamo(){
+  if(DATA.rutas.length === 0){
+    intentarNuevaRuta();
+    return;
+  }
+  const opcionesRutas = DATA.rutas.map(r=>`<option value="${r.id}">${escapeHtml(r.nombre)}</option>`).join('');
+  document.getElementById('modalContainer').innerHTML = `
+  <div class="modal-bg" onclick="if(event.target===this) cerrarModal()">
+    <div class="modal">
+      <h3>Nuevo préstamo</h3>
+      <div class="sub">Registra los datos del cliente y las condiciones del préstamo.</div>
+      <div class="grid-form">
+        <div><label>Ruta</label><select id="fRuta">${opcionesRutas}</select></div>
+        <div><label>Nombre completo</label><input id="fNombre" placeholder="Juan Pérez"></div>
+        <div><label>Cédula</label><input id="fCedula" placeholder="001-1234567-8"></div>
+        <div><label>Monto prestado</label><input id="fMonto" type="number" min="0" step="0.01" placeholder="10000"></div>
+        <div><label>% de ganancia (interés)</label><input id="fTasa" type="number" min="0" step="0.1" placeholder="20"></div>
+        <div><label>Fecha del préstamo</label><input id="fFecha" type="date" value="${new Date().toISOString().slice(0,10)}"></div>
+        <div>
+          <label>Tiempo para pagar</label>
+          <div style="display:flex;gap:6px;">
+            <input id="fPlazoCantidad" type="number" min="1" value="4" style="width:70px;">
+            <select id="fPlazoUnidad" style="flex:1;">
+              <option value="dias">Días</option>
+              <option value="semanas" selected>Semanas</option>
+              <option value="meses">Meses</option>
+            </select>
+          </div>
+        </div>
+        <div><label>Frecuencia de pago</label>
+          <select id="fFrecuencia">
+            <option value="semanal" selected>Semanal</option>
+            <option value="quincenal">Quincenal</option>
+            <option value="mensual">Mensual</option>
+            <option value="unico">Pago único al vencer</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-ghost" onclick="cerrarModal()">Cancelar</button>
+        <button class="btn-primary" onclick="guardarNuevoPrestamo()">Registrar préstamo</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+async function guardarNuevoPrestamo(){
+  const rutaId = document.getElementById('fRuta').value;
+  const nombre = document.getElementById('fNombre').value.trim();
+  const cedula = document.getElementById('fCedula').value.trim();
+  const monto = parseFloat(document.getElementById('fMonto').value);
+  const tasa = parseFloat(document.getElementById('fTasa').value);
+  const fecha = document.getElementById('fFecha').value;
+  const plazoCantidad = parseInt(document.getElementById('fPlazoCantidad').value);
+  const plazoUnidad = document.getElementById('fPlazoUnidad').value;
+  const frecuenciaPago = document.getElementById('fFrecuencia').value;
+  if(!rutaId || !nombre || !cedula || !monto || isNaN(tasa) || !fecha || !plazoCantidad){
+    mostrarAviso('Completa todos los campos antes de registrar el préstamo.');
+    return;
+  }
+  DATA.prestamos.push({ id: 'p_'+Date.now(), rutaId, nombre, cedula, monto, tasa, fecha, plazoCantidad, plazoUnidad, frecuenciaPago });
+  await guardarDatos();
+  cerrarModal();
+  render();
+}
+
+function abrirEditarPrestamo(id){
+  const p = DATA.prestamos.find(x=>x.id===id);
+  if(!p) return;
+  const opcionesRutas = DATA.rutas.map(r=>`<option value="${r.id}" ${r.id===p.rutaId?'selected':''}>${escapeHtml(r.nombre)}</option>`).join('');
+  document.getElementById('modalContainer').innerHTML = `
+  <div class="modal-bg" onclick="if(event.target===this) cerrarModal()">
+    <div class="modal">
+      <h3>Editar préstamo</h3>
+      <div class="sub">Actualiza los datos del préstamo de ${escapeHtml(p.nombre)}.</div>
+      <div class="grid-form">
+        <div><label>Ruta</label><select id="fRuta">${opcionesRutas}</select></div>
+        <div><label>Nombre completo</label><input id="fNombre" value="${escapeHtml(p.nombre)}"></div>
+        <div><label>Cédula</label><input id="fCedula" value="${escapeHtml(p.cedula)}"></div>
+        <div><label>Monto prestado</label><input id="fMonto" type="number" min="0" step="0.01" value="${p.monto}"></div>
+        <div><label>% de ganancia (interés)</label><input id="fTasa" type="number" min="0" step="0.1" value="${p.tasa}"></div>
+        <div><label>Fecha del préstamo</label><input id="fFecha" type="date" value="${p.fecha}"></div>
+        <div>
+          <label>Tiempo para pagar</label>
+          <div style="display:flex;gap:6px;">
+            <input id="fPlazoCantidad" type="number" min="1" value="${p.plazoCantidad||4}" style="width:70px;">
+            <select id="fPlazoUnidad" style="flex:1;">
+              <option value="dias" ${p.plazoUnidad==='dias'?'selected':''}>Días</option>
+              <option value="semanas" ${!p.plazoUnidad||p.plazoUnidad==='semanas'?'selected':''}>Semanas</option>
+              <option value="meses" ${p.plazoUnidad==='meses'?'selected':''}>Meses</option>
+            </select>
+          </div>
+        </div>
+        <div><label>Frecuencia de pago</label>
+          <select id="fFrecuencia">
+            <option value="semanal" ${!p.frecuenciaPago||p.frecuenciaPago==='semanal'?'selected':''}>Semanal</option>
+            <option value="quincenal" ${p.frecuenciaPago==='quincenal'?'selected':''}>Quincenal</option>
+            <option value="mensual" ${p.frecuenciaPago==='mensual'?'selected':''}>Mensual</option>
+            <option value="unico" ${p.frecuenciaPago==='unico'?'selected':''}>Pago único al vencer</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-ghost" onclick="cerrarModal()">Cancelar</button>
+        <button class="btn-editar" onclick="guardarEdicionPrestamo('${p.id}')">Guardar cambios</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+async function guardarEdicionPrestamo(id){
+  const p = DATA.prestamos.find(x=>x.id===id);
+  if(!p) return;
+  const rutaId = document.getElementById('fRuta').value;
+  const nombre = document.getElementById('fNombre').value.trim();
+  const cedula = document.getElementById('fCedula').value.trim();
+  const monto = parseFloat(document.getElementById('fMonto').value);
+  const tasa = parseFloat(document.getElementById('fTasa').value);
+  const fecha = document.getElementById('fFecha').value;
+  const plazoCantidad = parseInt(document.getElementById('fPlazoCantidad').value);
+  const plazoUnidad = document.getElementById('fPlazoUnidad').value;
+  const frecuenciaPago = document.getElementById('fFrecuencia').value;
+  if(!rutaId || !nombre || !cedula || !monto || isNaN(tasa) || !fecha || !plazoCantidad){
+    mostrarAviso('Completa todos los campos antes de guardar.');
+    return;
+  }
+  Object.assign(p, { rutaId, nombre, cedula, monto, tasa, fecha, plazoCantidad, plazoUnidad, frecuenciaPago });
+  await guardarDatos();
+  cerrarModal();
+  render();
+}
+
+function verPrestamo(id){
+  const p = DATA.prestamos.find(x=>x.id===id);
+  if(!p) return;
+  const c = calcularPrestamo(p);
+  const stampClass = c.estado === 'PAGADO' ? 'pagado' : c.estado === 'EN MORA' ? 'mora' : 'ok';
+  const historial = c.pagosP.length ? c.pagosP.map(pg=>`<div class="pago-item"><span>${new Date(pg.fecha).toLocaleDateString('es-DO')}</span><span class="num">${fmt(pg.monto)}</span></div>`).join('') : '<div class="pago-item"><span>Sin pagos registrados aún</span></div>';
+  document.getElementById('modalContainer').innerHTML = `
+  <div class="modal-bg" onclick="if(event.target===this) cerrarModal()">
+    <div class="modal">
+      <h3>${escapeHtml(p.nombre)}</h3>
+      <div class="sub cedula">${escapeHtml(p.cedula)} · ${escapeHtml(nombreRuta(p.rutaId))} · préstamo del ${new Date(p.fecha).toLocaleDateString('es-DO')}</div>
+      <span class="stamp ${stampClass}" style="margin-bottom:14px;">${c.estado}</span>
+      <div class="mini-stats">
+        <div><div class="l">Monto prestado</div><div class="v">${fmt(p.monto)}</div></div>
+        <div><div class="l">Interés</div><div class="v">${p.tasa}%</div></div>
+        <div><div class="l">Total a pagar</div><div class="v">${fmt(c.totalAPagar)}</div></div>
+        <div><div class="l">Pagado</div><div class="v">${fmt(c.pagado)}</div></div>
+        <div><div class="l">Saldo (con mora)</div><div class="v" style="color:${c.saldoTotal>0?'var(--alert)':'inherit'}">${fmt(c.saldoTotal)}</div></div>
+      </div>
+      <div class="mini-stats">
+        <div><div class="l">Tiempo para pagar</div><div class="v" style="font-size:15px;">${p.plazoCantidad||'—'} ${p.plazoUnidad||''}</div></div>
+        <div><div class="l">Fecha límite de pago</div><div class="v" style="font-size:15px;">${c.fechaVencimiento.toLocaleDateString('es-DO')}</div></div>
+        ${c.proximaFechaPago ? `<div><div class="l">Próxima fecha de pago</div><div class="v" style="font-size:15px;color:var(--primary);">${c.proximaFechaPago.toLocaleDateString('es-DO')}</div></div>` : ''}
+        <div><div class="l">Cuota sugerida (${c.numCuotas} pago${c.numCuotas>1?'s':''})</div><div class="v" style="font-size:15px;color:var(--teal);">${fmt(c.cuotaSugerida)}</div></div>
+      </div>
+      ${c.moraAcumulada>0 ? `<div style="font-size:12.5px;color:var(--alert);margin-bottom:10px;">Mora acumulada: ${fmt(c.moraAcumulada)} (${c.periodosMora} periodo(s) de ${DATA.config.diasMora} días vencido)</div>` : ''}
+      <h3 style="font-size:15px;margin-top:16px;">Historial de pagos</h3>
+      <div style="max-height:150px;overflow-y:auto;margin-bottom:14px;">${historial}</div>
+      ${c.saldoBase>0 ? `
+      <div class="grid-form" style="grid-template-columns:1.4fr 1fr 1fr;">
+        <div><label>Registrar nuevo pago</label><input id="fPago" type="number" min="0" step="0.01" value="${c.montoProximoPago.toFixed(2)}" placeholder="Monto del pago"></div>
+        <div><label>Fecha del pago</label><input id="fPagoFecha" type="date" value="${new Date().toISOString().slice(0,10)}"></div>
+        <div style="display:flex;align-items:flex-end;"><button class="btn-pago" style="width:100%;" onclick="registrarPago('${p.id}')">Añadir pago</button></div>
+      </div>` : '<div style="color:var(--teal);font-weight:600;">Este préstamo está pagado en su totalidad.</div>'}
+      <div class="modal-actions">
+        <button class="btn-editar" onclick="abrirEditarPrestamo('${p.id}')">Editar préstamo</button>
+        <button class="btn-ghost" onclick="cerrarModal()">Cerrar</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+async function registrarPago(prestamoId){
+  const val = parseFloat(document.getElementById('fPago').value);
+  const fechaInput = document.getElementById('fPagoFecha');
+  const fecha = fechaInput && fechaInput.value ? fechaInput.value : new Date().toISOString().slice(0,10);
+  if(!val || val<=0){ mostrarAviso('Ingresa un monto de pago válido.'); return; }
+  DATA.pagos.push({ id:'g_'+Date.now(), prestamoId, monto: val, fecha });
+  await guardarDatos();
+  verPrestamo(prestamoId);
+  render();
+}
+
+function eliminarPrestamo(id){
+  pedirConfirmacion('¿Eliminar este préstamo y su historial de pagos? Esta acción no se puede deshacer.', async ()=>{
+    DATA.prestamos = DATA.prestamos.filter(p=>p.id!==id);
+    DATA.pagos = DATA.pagos.filter(pg=>pg.prestamoId!==id);
+    await guardarDatos();
+    render();
+  });
+}
+
+function abrirConfig(){
+  document.getElementById('modalContainer').innerHTML = `
+  <div class="modal-bg" onclick="if(event.target===this) cerrarModal()">
+    <div class="modal">
+      <h3>Configuración de mora</h3>
+      <div class="sub">Define cada cuántos días de atraso se aplica el cargo, y el porcentaje que se cobra.</div>
+      <div class="config-line">
+        <label>Días de gracia antes de aplicar mora</label>
+        <input id="cDias" type="number" min="1" value="${DATA.config.diasMora}" style="width:90px;">
+      </div>
+      <div class="config-line">
+        <label>Porcentaje de mora por periodo vencido</label>
+        <input id="cMora" type="number" min="0" step="0.1" value="${DATA.config.moraPercent}" style="width:90px;">
+      </div>
+      <div class="modal-actions">
+        <button class="btn-ghost" onclick="cerrarModal()">Cancelar</button>
+        <button class="btn-primary" onclick="guardarConfig()">Guardar</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+async function guardarConfig(){
+  const dias = parseInt(document.getElementById('cDias').value);
+  const mora = parseFloat(document.getElementById('cMora').value);
+  if(!dias || dias<=0 || isNaN(mora) || mora<0){ mostrarAviso('Verifica los valores ingresados.'); return; }
+  DATA.config.diasMora = dias;
+  DATA.config.moraPercent = mora;
+  await guardarDatos();
+  cerrarModal();
+  render();
+}
+
+function cerrarModal(){ document.getElementById('modalContainer').innerHTML = ''; }
+
+iniciar();
+</script>
+</body>
+</html>
